@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>지은 님 케어 대시보드 · 미로의 방</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23FBE3E1'/%3E%3Crect x='24' y='30' width='52' height='40' rx='10' fill='%23fff' stroke='%23EE8B95' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --cream:#FFF8F3; --blush:#FDEBE6; --pink:#F7A8AE; --pink-deep:#EE8B95;
+    --ink:#4B3B34; --sub:#8E7873; --line:#F6DEDA;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #FFFDFB 0%, rgba(255,253,251,0) 60%),
+      linear-gradient(180deg,#FFF9F5 0%, #FDEBE7 45%, #FBEDE4 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.01em;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:26px 18px 56px}
+
+  /* ---------- header ---------- */
+  .hd{padding:6px 4px 20px}
+  .hd-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .miro-mark{
+    width:26px;height:26px;border-radius:10px;background:linear-gradient(160deg,#FFF,#FBE0DD);
+    border:1.6px solid #F3C8C4;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;color:#E4808A;line-height:1;
+    box-shadow:0 3px 8px rgba(226,151,148,.18)
+  }
+  .hd-kicker{font-size:12px;font-weight:700;color:#C79B96;letter-spacing:.14em}
+  h1{font-size:25px;line-height:1.28;margin:0 0 8px;font-weight:800;letter-spacing:-0.03em}
+  .hd-meta{margin:0;font-size:12.5px;color:var(--sub);line-height:1.6}
+  .hd-meta b{color:#D9787F;font-weight:700}
+
+  /* ---------- summary cards ---------- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:25px}
+  .card{
+    border-radius:22px;padding:15px 14px 14px;background:#fff;
+    border:1px solid rgba(246,210,205,.75);
+    box-shadow:0 8px 22px rgba(214,157,148,.10), 0 1px 0 rgba(255,255,255,.9) inset;
+    position:relative;overflow:hidden;
+  }
+  .card:nth-child(1){background:linear-gradient(168deg,#FFFDFB 10%,#FBEFEF 100%)}
+  .card:nth-child(2){background:linear-gradient(168deg,#FFFDFB 10%,#FDF1EA 100%)}
+  .card:nth-child(3){background:linear-gradient(168deg,#FFFDFB 10%,#FFF6E9 100%)}
+  .card:nth-child(4){background:linear-gradient(168deg,#FFFDFB 10%,#F7F1EC 100%)}
+  .card .ico{font-size:17px;line-height:1;margin-bottom:9px;display:block;filter:saturate(.95)}
+  .num{display:flex;align-items:baseline;gap:2px;font-weight:800;letter-spacing:-0.04em;line-height:1}
+  .num .v{font-size:26px}
+  .num .u{font-size:13px;font-weight:700;color:#7C645E;transform:translateY(-1px)}
+  .card .lb{margin-top:7px;font-size:12.5px;font-weight:700;color:#5D4A43;line-height:1.35}
+  .card .sm{margin-top:5px;font-size:11px;color:#A08A85;line-height:1.5}
+  .card .sm b{color:#C98087;font-weight:700}
+
+  /* ---------- room ---------- */
+  .room-card{
+    background:linear-gradient(180deg,#FFFDFB 0%,#FDF3EE 100%);
+    border-radius:26px;border:1px solid rgba(246,210,205,.7);
+    box-shadow:0 14px 34px rgba(214,157,148,.12);
+    padding:18px 14px 14px;margin-bottom:22px;
+  }
+  .room-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 6px}
+  .room-hd h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-0.03em}
+  .room-hd p{margin:0;font-size:10.5px;color:#AE938D;text-align:right;line-height:1.4;max-width:190px}
+  .stage{padding:2px 0 0}
+  svg#room{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+
+  .obj{cursor:pointer}
+  .obj .glow{opacity:0;transition:opacity .22s ease}
+  .obj.selected .glow{opacity:1}
+  .obj.selected .art{filter:drop-shadow(0 3px 6px rgba(233,124,132,.45))}
+  .badge{cursor:pointer;transition:transform .18s ease}
+  .badge-txt{font-size:11.5px;font-weight:800;fill:#fff;font-family:'Pretendard Variable',Pretendard,sans-serif}
+  .obj.selected .badge{transform:translateY(-1.5px)}
+  .bob{animation:bob 3.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  /* ---------- pills ---------- */
+  .pills{display:flex;gap:7px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none;-ms-overflow-style:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{
+    flex:0 0 auto;border:1.3px solid #F1D6D2;background:#fff;color:#7A625C;
+    font-size:12px;font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;
+    font-family:inherit;transition:all .18s ease;white-space:nowrap;
+    box-shadow:0 2px 6px rgba(214,157,148,.08)
+  }
+  .pill:active{transform:scale(.97)}
+  .pill.on{background:linear-gradient(160deg,#F8B4B9,#EE8B95);border-color:#EE8B95;color:#fff;box-shadow:0 6px 14px rgba(238,139,149,.34)}
+
+  /* ---------- detail ---------- */
+  .detail-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+  .detail-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-0.02em}
+  .detail-head .cnt{font-size:11.5px;font-weight:700;color:#B08E89;background:#fff;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  #list{display:flex;flex-direction:column;gap:9px;min-height:60px}
+  .item{
+    display:flex;gap:11px;background:#fff;border:1px solid rgba(246,214,209,.8);
+    border-radius:17px;padding:12px 13px;box-shadow:0 5px 16px rgba(214,157,148,.07);
+    animation:pop .32s ease both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .item .ic{
+    flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:#FDF1EE;
+    display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:1px
+  }
+  .item .bd{flex:1;min-width:0}
+  .item .tp{display:flex;align-items:flex-start;gap:6px;justify-content:space-between}
+  .item .tt{font-size:13.2px;font-weight:700;line-height:1.4;letter-spacing:-0.02em}
+  .item .sb{font-size:11.5px;color:#94807B;line-height:1.55;margin-top:4px}
+  .item .dt{font-size:10.5px;font-weight:700;color:#B4948F;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .item .dt span{background:#FBF3F1;padding:2.5px 7px;border-radius:7px}
+  .chip{flex:0 0 auto;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;white-space:nowrap;line-height:1.35;margin-top:1px}
+  .chip.urgent{background:#FFE7E6;color:#D2605F}
+  .chip.wait{background:#FDEFF0;color:#D27F86}
+  .chip.auto{background:#EAF1F6;color:#5C87A6}
+  .chip.done{background:#EAF4EC;color:#5F9169}
+  .chip.decide{background:#FDF1DE;color:#B9893F}
+  .chip.plain{background:#F4F1EE;color:#8B7B74}
+  .item.muted{opacity:.62}
+  .item a{color:#D4787F;text-decoration:none;font-weight:700;border-bottom:1px dashed #F0C3C2}
+
+  footer{margin-top:26px;padding:0 6px;font-size:10.5px;color:#B79E98;line-height:1.7;text-align:center}
+  footer b{color:#A98B85}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="hd-top"><span class="miro-mark">ㅁ</span><span class="hd-kicker">MIRO'S ROOM</span></div>
+    <h1>지은 님 케어 대시보드</h1>
+    <p class="hd-meta">2026년 12월 1일 (화) 23:40 기준<br>지금 <b>스케줄 액션 9개</b>가 돌고 있어요</p>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="room-card">
+    <div class="room-hd">
+      <h2>미로의 방</h2>
+      <p>방 안의 물건을 누르면 그 자리의 일만 모아 볼 수 있어요</p>
+    </div>
+    <div class="stage"><svg id="room" viewBox="0 0 800 690" role="img" aria-label="미로의 방"></svg></div>
+    <div class="pills" id="pills"></div>
+  </section>
+
+  <section class="detail">
+    <div class="detail-head">
+      <h3 id="detail-title">오늘·곧 챙길 일</h3>
+      <span class="cnt" id="detail-count"></span>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <footer>
+    <b>2026-12-01 23:40 기준 스냅샷</b><br>
+    스케줄 액션·구글 캘린더·블로그·체험단 기록을 실제로 확인해 채웠어요.<br>숫자는 그 시점 그대로예요.
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   DATA — 2026-12-01 23:40 실측
+   ========================================================= */
+const CATS = [
+  {id:'all',  label:'🏠 전체'},
+  {id:'biz',  label:'💼 사업·마케팅'},
+  {id:'blog', label:'✍️ 블로그·체험단'},
+  {id:'clip', label:'🎬 클립·샵'},
+  {id:'home', label:'🧸 태리·집안일'},
+];
+
+const OBJS = {
+  calendar:{title:'📅 벽 달력',    sub:'오늘·곧 챙길 일'},
+  desk:    {title:'💻 책상·노트북', sub:'블로그·체험단'},
+  camera:  {title:'🎬 촬영 조명',   sub:'클립·크리에이터샵'},
+  box:     {title:'🛍️ 택배 상자',  sub:'심사·당첨 대기'},
+  robot:   {title:'🤖 미니 로봇',   sub:'자동 케어'},
+  plant:   {title:'🪴 화분·집',     sub:'집·생활'},
+};
+
+const ITEMS = [
+  /* ---------- 📅 벽 달력 : 오늘·곧 챙길 일 ---------- */
+  {obj:'calendar',cat:'blog',ico:'✍️',date:'12/2 (수)',time:'11:07 마감',
+   title:'수라간떡방 리뷰에 공정위 배너 넣기',chip:['urgent','급함'],
+   sub:'글은 11/30에 발행됐는데 본문 배너가 아직 확인되지 않았어요. 11:07 전에 넣으면 끝.'},
+  {obj:'calendar',cat:'home',ico:'🧸',date:'12/2 (수)',time:'10:00',
+   title:'태리 어린이집 김장놀이 — 학부모 참여',chip:['urgent','내일'],
+   sub:'편한 옷·앞치마, 양념 묻어도 되는 옷과 여벌옷·여벌 양말 챙겨서 10시까지 방문.'},
+  {obj:'calendar',cat:'home',ico:'🪴',date:'12/2 (수) ~ 12/3 (목)',time:'16:00 마감',
+   title:'LH 제주 동부지구 단독주택용지 신청',chip:['decide','결정 필요'],
+   sub:'전산추첨이라 김장 끝나고 오후나 12/3 오전에 넣어도 돼요. 신청하면 12/8 계약.'},
+  {obj:'calendar',cat:'home',ico:'🧸',date:'12/3 (목)',time:'회신 마감',
+   title:'가정체험학습 안내문 · 운동회 만족도 조사 회신',chip:['wait','D-1'],
+   sub:'11/27 원아편으로 보낸 서류예요. 두 장 함께 회신하면 돼요.'},
+  {obj:'calendar',cat:'blog',ico:'✍️',date:'12/3 (목)',time:'마감',
+   title:'백록집 제주함덕점 체험단 마감',chip:['wait','발행 대기'],
+   sub:'임시저장 완료 — 제목·썸네일까지 바꿔 뒀으니 발행만 하면 돼요.'},
+  {obj:'calendar',cat:'biz',ico:'🍕',date:'12/3 (목)',time:'10:30',
+   title:'제주 프랜차이즈 · 페이 할인 행사 점검',chip:['auto','자동'],
+   sub:'제가 월·목 10:30에 돌려서 카톡으로 정리해 드려요.'},
+  {obj:'calendar',cat:'biz',ico:'🎄',date:'12/3 (목)',time:'11:00 오픈설',
+   title:'더현대 서울 H빌리지 3차 사전예약',chip:['plain','지켜보는 중'],
+   sub:'서울 가는 12/24~28 관람분이에요. 공지가 뜨면 바로 알려드릴게요.'},
+  {obj:'calendar',cat:'blog',ico:'✍️',date:'12/4 (금)',time:'마감',
+   title:'바다심리상담센터 체험단 — 아직 미작성',chip:['urgent','가장 급함'],
+   sub:'2회기 상담이라 당일 예약이 안 돼요. 다녀오셨으면 사진·후기만 주시면 초안 바로 잡아요.'},
+  {obj:'calendar',cat:'home',ico:'🧸',date:'12/4 (금)',time:'',
+   title:'초아반 흙데이',chip:['plain','준비물'],
+   sub:'장화·여벌옷 챙기기 (다솜·가람반도 같은 날이에요).'},
+  {obj:'calendar',cat:'blog',ico:'✍️',date:'12/5 (토)',time:'마감',
+   title:'리프 속눈썹펌 체험단 마감',chip:['wait','발행 대기'],
+   sub:'임시저장 완료 — 미션 필수 동영상/GIF만 보태면 바로 발행돼요.'},
+  {obj:'calendar',cat:'home',ico:'🎂',date:'12/6 (일)',time:'17:00',
+   title:'떡케이크 픽업',chip:['plain','일정'],
+   sub:'18:00 아버님 생일과 이어지는 날이에요.'},
+  {obj:'calendar',cat:'home',ico:'🎂',date:'12/6 (일)',time:'18:00',
+   title:'아버님 생일',chip:['plain','일정'],
+   sub:'에코랜드 호텔 뷔페 예약과 같은 시간이에요 — 캘린더에 같이 묶을까요?'},
+  {obj:'calendar',cat:'blog',ico:'✍️',date:'12/8 (화)',time:'마감',
+   title:'호도제과 동문시장점 체험단 마감',chip:['wait','발행 대기'],
+   sub:'임시저장 완료 — 발행만 하면 돼요 (화요일 정기휴무라 방문은 지났어요).'},
+  {obj:'calendar',cat:'home',ico:'🪴',date:'12/8 (화)',time:'',
+   title:'LH 단독주택용지 계약일',chip:['decide','결정 필요'],
+   sub:'신청하면 이날 계약이에요. 미계약이면 예약금이 귀속되니 일정까지 함께 봐야 해요.'},
+
+  /* ---------- 💻 책상 : 블로그·체험단 ---------- */
+  {obj:'desk',cat:'blog',ico:'📝',date:'12/3 마감',time:'놀러와체험단',
+   title:'백록집 제주함덕점',chip:['wait','임시저장'],
+   sub:'모듬회식사권 83,000원 · 제목·썸네일 교체 완료 → 발행만'},
+  {obj:'desk',cat:'blog',ico:'📝',date:'12/5 마감',time:'리뷰노트 #1532887',
+   title:'리프 속눈썹펌',chip:['wait','임시저장'],
+   sub:'속눈썹 펌 45,000원 · 동영상/GIF만 들어가면 완성'},
+  {obj:'desk',cat:'blog',ico:'📝',date:'12/8 마감',time:'레뷰',
+   title:'호도제과 동문시장점',chip:['wait','임시저장'],
+   sub:'베이커리 25,000원 이용권 · 발행만 하면 됨'},
+  {obj:'desk',cat:'blog',ico:'📝',date:'12/9 마감',time:'강남맛집',
+   title:'도남돼지',chip:['wait','임시저장'],
+   sub:'제주시 흑돼지 · 18:00~21:00 체험'},
+  {obj:'desk',cat:'blog',ico:'📝',date:'상시',time:'정보 글',
+   title:'제주 키즈카페 BEST 7',chip:['wait','임시저장'],
+   sub:'아기랑 가기 좋은 곳 모음 — 발행해 두면 계속 검색으로 들어와요'},
+  {obj:'desk',cat:'blog',ico:'🐟',date:'오늘 밤',time:'원블 체험단',
+   title:'함덕 다퍼주는횟집',chip:['auto','작성 중'],
+   sub:'원고·사진·썸네일 완료 → 네이버 임시저장 작업 중이에요 (발행은 안 해요)'},
+  {obj:'desk',cat:'blog',ico:'✍️',date:'12/4 마감',time:'리뷰노트 #1532176',
+   title:'바다심리상담센터 — 미작성',chip:['urgent','미작성'],
+   sub:'심리상담 2회기 10만 원권 · 예약 당일 불가라 오늘 안에 잡아야 해요'},
+  {obj:'desk',cat:'blog',ico:'✍️',date:'12/11 마감',time:'강남맛집',
+   title:'봉개고깃집 — 미작성',chip:['plain','미작성'],
+   sub:'강남맛집 등록만 남아 있어요'},
+  {obj:'desk',cat:'blog',ico:'✍️',date:'12/11 마감',time:'리뷰노트 #1552250',
+   title:'삼계별장 — 미작성',chip:['plain','미작성'],
+   sub:'11/30에 ‘체험중’으로 바뀐 건이에요'},
+  {obj:'desk',cat:'blog',ico:'✍️',date:'12/14 마감',time:'리뷰노트',
+   title:'더퍼스트70 호텔 디너 뷔페 — 미작성',chip:['plain','미작성'],
+   sub:'디너 뷔페 6만 원권'},
+  {obj:'desk',cat:'blog',ico:'🎉',date:'12/1 발행',time:'',
+   title:'보룡제과 발행 완료',chip:['done','완료'],
+   sub:'오늘 새벽에 직접 발행하셨어요 · 새로 달린 댓글 2건에 답글 달아 뒀어요'},
+  {obj:'desk',cat:'blog',ico:'✅',date:'11/30 발행',time:'',
+   title:'수라간떡방 발행 완료',chip:['done','완료'],
+   sub:'제목 「제주 오메기떡 맛집 수라간떡방 …」 · 공정위 배너만 남았어요'},
+
+  /* ---------- 🎬 촬영 조명 : 클립·샵 ---------- */
+  {obj:'camera',cat:'clip',ico:'🎬',date:'11/30 완성',time:'제주삼춘',
+   title:'제주삼춘 클립 v7',chip:['plain','확인 필요'],
+   sub:'훈연 컷을 실제 동영상으로 바꾼 최종본 — 올리셨는지는 아직 몰라요'},
+  {obj:'camera',cat:'clip',ico:'🎥',date:'12/1 완성',time:'새미언덕',
+   title:'새미언덕 클립 v1',chip:['plain','올리기만'],
+   sub:'44.3초 · 사람 목소리 더빙 + 손글씨 자막 · 업로드 가이드 전달 완료'},
+  {obj:'camera',cat:'clip',ico:'🛠️',date:'배포 완료',time:'',
+   title:'미로 클립 스튜디오',
+   chip:['done','사용 가능'],
+   sub:'아이폰 사파리에서 바로 쓰는 9:16 편집기 · <a href="https://jieunpark9209-create.github.io/miro-clip-stuio/" target="_blank" rel="noopener">열어보기</a>'},
+  {obj:'camera',cat:'clip',ico:'🛍️',date:'11/25 예정 → 미발표',time:'크리에이터샵',
+   title:'제주맘픽 오픈 크루 결과',chip:['wait','대기'],
+   sub:'메일·브랜드 커넥트·알림센터 어디에도 아직 발표가 없어요'},
+  {obj:'camera',cat:'clip',ico:'🎁',date:'~12/10',time:'못산템 1회차',
+   title:'못산템 모음집 자동응모 조건',chip:['decide','미충족'],
+   sub:'모음집 상품 1건 이상 판매가 있어야 응모돼요 · 지금 판매 0건, 정산 계좌도 미등록'},
+  {obj:'camera',cat:'clip',ico:'⭐',date:'12/15 이후',time:'클립 크리에이터',
+   title:'클립 크리에이터 지원 결과',chip:['wait','대기'],
+   sub:'11/26 제출 · 12/15 14:00에 메일·앱 푸시 확인 예약이 걸려 있어요'},
+
+  /* ---------- 🛍️ 택배 상자 : 심사·당첨 대기 ---------- */
+  {obj:'box',cat:'blog',ico:'📦',date:'11/25·11/30 예정',time:'맘큐',
+   title:'맘큐 체험단 3건',chip:['plain','확인 안 됨'],
+   sub:'발표 예정일이 지났는데 아직 확인하지 못했어요 (로그아웃 상태)'},
+  {obj:'box',cat:'blog',ico:'🚗',date:'12/1',time:'맥시코시',
+   title:'맥시코시 카시트',chip:['wait','발표일'],
+   sub:'오늘 발표 예정 — 내일 오전에 같이 확인해요'},
+  {obj:'box',cat:'blog',ico:'💧',date:'12/2',time:'하기스',
+   title:'하기스 물티슈 체험',chip:['wait','발표일'],
+   sub:'내일 발표 예정'},
+  {obj:'box',cat:'blog',ico:'🧴',date:'12/2',time:'세타필',
+   title:'세타필 체험',chip:['wait','발표일'],
+   sub:'내일 발표 예정'},
+  {obj:'box',cat:'blog',ico:'🍼',date:'12/4',time:'아토팜',
+   title:'아토팜 체험',chip:['wait','발표일'],
+   sub:'12/4 발표 예정'},
+  {obj:'box',cat:'blog',ico:'👶',date:'미확인',time:'하기스',
+   title:'하기스 기저귀 품평단',chip:['plain','발표일 미확인'],
+   sub:'11/29 모집 마감 · 발표일 공지가 아직 없어요'},
+  {obj:'box',cat:'clip',ico:'🛍️',date:'미발표',time:'크리에이터샵',
+   title:'오픈 크루',chip:['wait','대기'],
+   sub:'11/25 발표 예정이었지만 아직 조용해요'},
+  {obj:'box',cat:'clip',ico:'🎬',date:'12/15 이후',time:'네이버 클립',
+   title:'클립 크리에이터',chip:['wait','대기'],
+   sub:'선정되면 12월부터 월 최대 10만 원 + 어워즈'},
+  {obj:'box',cat:'blog',ico:'🎯',date:'11/30 신청',time:'레뷰·포포몬',
+   title:'주간 신청 12건 결과',chip:['plain','결과 대기'],
+   sub:'레뷰 8 · 포포몬 2 · 리뷰노트 1 · 맘스홀릭 1 — 당첨되면 알려드려요'},
+  {obj:'box',cat:'blog',ico:'🎁',date:'12/6 까지',time:'맘스홀릭',
+   title:'맘스홀릭 남은 6건 신청',chip:['decide','미신청'],
+   sub:'신청할지 말씀 주시면 채워 넣을게요'},
+
+  /* ---------- 🤖 미니 로봇 : 자동 케어 ---------- */
+  {obj:'robot',cat:'biz',ico:'☀️',date:'매일 07:30',time:'아침 브리핑',
+   title:'아침 브리핑',chip:['auto','매일'],
+   sub:'날씨·태리 식단과 준비물·오늘 일정·챙길 일까지 한 번에'},
+  {obj:'robot',cat:'blog',ico:'📝',date:'매일 09:00',time:'블로그 점검',
+   title:'매일 아침 블로그 점검',chip:['auto','매일'],
+   sub:'새 후기 확인 · 이웃 댓글 답글 · 캘린더 [작성완료] 정리'},
+  {obj:'robot',cat:'blog',ico:'🪙',date:'매일 09:30',time:'출석체크',
+   title:'매일 출석체크 · 적립',chip:['auto','매일'],
+   sub:'네이버페이 포인트 · 맘큐 (지금은 로그아웃 상태)'},
+  {obj:'robot',cat:'biz',ico:'🎄',date:'매일 10:15',time:'더현대',
+   title:'더현대 서울 3차 예약 알림',chip:['auto','매일'],
+   sub:'H빌리지 12월 하순 사전예약 공지가 뜨는지 매일 확인'},
+  {obj:'robot',cat:'biz',ico:'🍕',date:'월·목 10:30',time:'프랜차이즈',
+   title:'제주 프랜차이즈 · 페이 행사 점검',chip:['auto','매주'],
+   sub:'배달앱·통신사·네이버페이 할인을 훑어 정리'},
+  {obj:'robot',cat:'blog',ico:'🎁',date:'월 13:00',time:'체험단 신청',
+   title:'주간 체험단 일괄 신청',chip:['auto','매주'],
+   sub:'새로 열린 배송형 체험단을 조건에 맞춰 신청 (인스타 필수는 제외)'},
+  {obj:'robot',cat:'home',ico:'🧸',date:'평일 17:30',time:'키즈노트',
+   title:'키즈노트 알림장 점검',chip:['auto','매주'],
+   sub:'알림장·공지·준비물·식단 확인해서 저녁에 알려드려요'},
+  {obj:'robot',cat:'clip',ico:'🎬',date:'12/15 (화) 14:00',time:'한 번',
+   title:'클립 크리에이터 결과 확인',chip:['auto','한 번'],
+   sub:'메일·클립 앱 푸시로 오는 결과를 확인해 알려드려요'},
+  {obj:'robot',cat:'biz',ico:'🧘‍♀️',date:'2027-02-02',time:'한 번',
+   title:'신사업창업사관학교 공고 확인',chip:['auto','한 번'],
+   sub:'2027년 예비창업자 모집 공고 — 필라테스 스튜디오 준비용'},
+  {obj:'robot',cat:'blog',ico:'🎁',date:'쉬는 중',time:'카카오·무신사',
+   title:'카카오 · 무신사 체험단 신청',chip:['plain','일시중지'],
+   sub:'카카오 QR 로그인과 무신사 앱 전용 때문에 잠시 멈춰 있어요',muted:true},
+  {obj:'robot',cat:'clip',ico:'🛍️',date:'쉬는 중',time:'오픈 크루',
+   title:'오픈 크루 발표 확인',chip:['plain','일시중지'],
+   sub:'11/25 하루만 돌던 1회 작업이에요',muted:true},
+  {obj:'robot',cat:'biz',ico:'🦶',date:'지난 일',time:'레푸스',
+   title:'레푸스 미팅 사전 브리핑',chip:['plain','일시중지'],
+   sub:'10/30 미팅용 1회 작업 — 이미 지나갔어요',muted:true},
+
+  /* ---------- 🪴 화분 · 집 ---------- */
+  {obj:'plant',cat:'home',ico:'🪴',date:'12/2 ~ 12/8',time:'LH',
+   title:'제주 동부지구 단독주택용지',chip:['decide','결정 필요'],
+   sub:'18필지 · 2년 무이자 분납 · 본인 명의 신청 가능. 신청할지는 지은 님 몫이에요.'},
+  {obj:'plant',cat:'home',ico:'💧',date:'11/27 문의',time:'집 누수',
+   title:'일상생활배상책임보험 특약',chip:['decide','미결'],
+   sub:'단독 가입은 없고 주택화재·운전자·상해보험 특약으로 가능 — 누수 고지 조건 확인 필요'},
+  {obj:'plant',cat:'home',ico:'✈️',date:'12/24 ~ 12/28',time:'서울 4박 5일',
+   title:'서울 가족여행 예매',chip:['wait','예매 전'],
+   sub:'성인 2 + 태리 · 제주항공 12:25 출발 / 12:55 귀경 · 275,100원 · 숙소 미정'},
+  {obj:'plant',cat:'home',ico:'🎂',date:'12/6 (일) 18:00',time:'에코랜드',
+   title:'아버님 생일 뷔페 예약',chip:['plain','일정'],
+   sub:'같은 시간 떡케이크 픽업이 있어요'},
+  {obj:'plant',cat:'home',ico:'🧸',date:'12월',time:'초아반',
+   title:'태리 12월 어린이집 일정',chip:['plain','9건 등록'],
+   sub:'12/15 교육박물관 · 12/22 놀땅 · 12/23 산타 · 12/24 케이크 · 12/28~31 가정체험학습'},
+  {obj:'plant',cat:'biz',ico:'🤝',date:'확인 필요',time:'하루마케팅',
+   title:'재계약 초안 3건 회신',chip:['plain','확인 필요'],
+   sub:'레푸스 · 서귀포 100 · 비치움 — 보낸 뒤 회신을 아직 못 들었어요'},
+];
+
+/* =========================================================
+   SUMMARY CARDS
+   ========================================================= */
+const cards = [
+  {ico:'🤖', v:'9', u:'개', lb:'자동 케어', sm:'매일 4 · 매주 3 · 한 번짜리 2<br><b>쉬는 중 3개</b>'},
+  {ico:'⏰', v:String(ITEMS.filter(i=>i.obj==='calendar').length), u:'건', lb:'오늘·곧 챙길 일', sm:'내일 3건 · 이번 주 11건<br><b>오늘 12/1은 마무리</b>'},
+  {ico:'🪙', v:'13,977', u:'원', lb:'네이버페이 적립', sm:'12월 누적 77원 · 적립 예정 940원<br>임시저장·발행 대기 <b>6건</b>'},
+  {ico:'⏳', v:String(ITEMS.filter(i=>i.obj==='box').length), u:'건', lb:'심사·당첨 대기', sm:'맘큐 3 · 카시트·하기스·세타필·아토팜 4<br>오픈크루·클립 2 · 품평단 1'},
+];
+document.getElementById('cards').innerHTML = cards.map(c=>`
+  <div class="card">
+    <span class="ico">${c.ico}</span>
+    <div class="num"><span class="v">${c.v}</span><span class="u">${c.u}</span></div>
+    <div class="lb">${c.lb}</div>
+    <div class="sm">${c.sm}</div>
+  </div>`).join('');
+
+/* =========================================================
+   ROOM SVG — isometric
+   ========================================================= */
+const S=1.6, CX=400, CY=262, K=0.866*S;      // 1.3856
+const W=240, D=240, H=208;
+const px=(x,y,z)=>[CX+(x-y)*K, CY+(x+y)*0.5*S - z*S];
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const NS='http://www.w3.org/2000/svg';
+const el=(n,at={},parent)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e;};
+
+const svg=document.getElementById('room');
+const defs=el('defs',{},svg);
+defs.innerHTML=`
+  <linearGradient id="gWallL" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#FBE3DC"/><stop offset="1" stop-color="#F6D6CD"/>
+  </linearGradient>
+  <linearGradient id="gWallR" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#FFF3EC"/><stop offset="1" stop-color="#FCE5DC"/>
+  </linearGradient>
+  <linearGradient id="gFloor" x1="0" y1="0" x2="0.5" y2="1">
+    <stop offset="0" stop-color="#FBEADF"/><stop offset="1" stop-color="#F6DECF"/>
+  </linearGradient>
+  <linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFF9E4"/><stop offset="1" stop-color="#FFEFC6"/>
+  </linearGradient>
+  <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFF6DA" stop-opacity=".85"/><stop offset="1" stop-color="#FFF6DA" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gGlow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFD9DE" stop-opacity=".95"/><stop offset="1" stop-color="#FFD9DE" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="gWarm" cx="0.5" cy="0.42" r="0.62">
+    <stop offset="0" stop-color="#FFFDF8" stop-opacity=".95"/><stop offset="1" stop-color="#FFFDF8" stop-opacity="0"/>
+  </radialGradient>
+`;
+
+/* ---- wall planes ---- */
+const mL = `matrix(${-K},${0.5*S},0,${-S},${CX},${CY})`;  // x=0 plane : local (u=y, v=z)
+const mR = `matrix(${K},${0.5*S},0,${-S},${CX},${CY})`;   // y=0 plane : local (u=x, v=z)
+
+const wallL=el('g',{transform:mL},svg);
+el('rect',{x:0,y:0,width:D,height:H,fill:'url(#gWallL)'},wallL);
+const wallR=el('g',{transform:mR},svg);
+el('rect',{x:0,y:0,width:W,height:H,fill:'url(#gWallR)'},wallR);
+
+/* ---- floor ---- */
+const floorG=el('g',{},svg);
+el('polygon',{points:pts([px(0,0,0),px(W,0,0),px(W,D,0),px(0,D,0)]),fill:'url(#gFloor)'},floorG);
+// plank lines
+for(let i=1;i<6;i++){
+  el('line',{x1:px(0,i*D/6,0)[0],y1:px(0,i*D/6,0)[1],x2:px(W,i*D/6,0)[0],y2:px(W,i*D/6,0)[1],
+    stroke:'#EFCDBC','stroke-width':'1','opacity':'.55'},floorG);
+}
+for(let i=1;i<6;i++){
+  el('line',{x1:px(i*W/6,0,0)[0],y1:px(i*W/6,0,0)[1],x2:px(i*W/6,D,0)[0],y2:px(i*W/6,D,0)[1],
+    stroke:'#EFCDBC','stroke-width':'1','opacity':'.35','stroke-dasharray':'2 10'},floorG);
+}
+// sunlight patch from window
+el('polygon',{points:pts([px(20,10,0),px(150,10,0),px(190,120,0),px(60,110,0)]),fill:'url(#gSun)'},floorG);
+
+/* ---- wall decor pieces ---- */
+// left wall: baseboard + calendar + door
+el('rect',{x:0,y:0,width:D,height:9,fill:'#F0CFC4',opacity:'.85'},wallL);
+// door (left wall, y 152..226)
+const doorG=el('g',{transform:mL},wallL);
+el('rect',{x:152,y:0,width:74,height:132,rx:6,fill:'#F7DCD2',stroke:'#EBBDAE','stroke-width':'2.5'},doorG);
+el('rect',{x:160,y:12,width:58,height:52,rx:4,fill:'#FBEAE2',stroke:'#EDC6B8','stroke-width':'2'},doorG);
+el('rect',{x:160,y:72,width:58,height:48,rx:4,fill:'#FBEAE2',stroke:'#EDC6B8','stroke-width':'2'},doorG);
+el('circle',{cx:216,cy:70,r:4.5,fill:'#E9A99C'},doorG);
+el('rect',{x:150,y:130,width:78,height:7,rx:3,fill:'#F2CEC1'},doorG);
+
+// right wall: baseboard + window + frames
+el('rect',{x:0,y:0,width:W,height:9,fill:'#F0CFC4',opacity:'.85'},wallR);
+const winG=el('g',{transform:mR},wallR);
+el('rect',{x:44,y:52,width:92,height:104,rx:8,fill:'#F3CFC2'},winG);
+el('rect',{x:50,y:58,width:80,height:92,rx:5,fill:'url(#gWin)'},winG);
+el('line',{x1:90,y1:58,x2:90,y2:150,stroke:'#F3CFC2','stroke-width':'4'},winG);
+el('line',{x1:50,y1:104,x2:130,y2:104,stroke:'#F3CFC2','stroke-width':'4'},winG);
+el('path',{d:'M50,150 Q66,120 82,138 Q92,120 106,132 Q118,116 130,132 L130,150 Z',fill:'#FBE7C2',opacity:'.75'},winG);
+// curtain
+el('path',{d:'M38,46 q10,60 4,112 h-9 q8,-56 0,-112 z',fill:'#F8C9CE',opacity:'.9'},winG);
+el('path',{d:'M142,46 q10,60 4,112 h-9 q8,-56 0,-112 z',fill:'#F8C9CE',opacity:'.9'},winG);
+el('rect',{x:34,y:42,width:112,height:7,rx:3.5,fill:'#EFB7BC'},winG);
+
+/* ---- isometric box helper ---- */
+function box(x,y,w,d,h,c,parent,stroke='none'){
+  const g=el('g',{},parent);
+  const t=[px(x,y,h),px(x+w,y,h),px(x+w,y+d,h),px(x,y+d,h)];
+  el('polygon',{points:pts([px(x,y+d,0),px(x+w,y+d,0),px(x+w,y+d,h),px(x,y+d,h)]),fill:c.f||c.t,stroke, 'stroke-width':stroke==='none'?0:2,'stroke-linejoin':'round'},g);
+  el('polygon',{points:pts([px(x+w,y,0),px(x+w,y+d,0),px(x+w,y+d,h),px(x+w,y,h)]),fill:c.r||c.t,stroke,'stroke-width':stroke==='none'?0:2,'stroke-linejoin':'round'},g);
+  el('polygon',{points:pts(t),fill:c.t,stroke,'stroke-width':stroke==='none'?0:2,'stroke-linejoin':'round'},g);
+  return g;
+}
+
+/* ---- rug ---- */
+const rug=el('g',{},svg);
+el('polygon',{points:pts([px(78,108,0),px(172,108,0),px(172,196,0),px(78,196,0)]),fill:'#FBD9D6',opacity:'.95'},rug);
+el('polygon',{points:pts([px(88,116,0),px(162,116,0),px(162,188,0),px(88,188,0)]),fill:'#FDEDEA'},rug);
+el('polygon',{points:pts([px(96,122,0),px(154,122,0),px(154,182,0),px(96,182,0)]),fill:'none',stroke:'#F6C6C4','stroke-width':'2','stroke-dasharray':'7 7'},rug);
+
+/* ---------- object groups ---------- */
+const OBJ_EL={};
+function objGroup(id){
+  const g=el('g',{class:'obj','data-id':id},svg);
+  el('ellipse',{class:'glow',cx:0,cy:0,rx:80,ry:34,fill:'url(#gGlow)'},g);
+  const art=el('g',{class:'art'},g);
+  const bd=el('g',{class:'badge'},g);
+  OBJ_EL[id]={g,art,bd};
+  return {g,art,bd};
+}
+
+/* 1. 소파 (left back) — decor */
+const sofa=el('g',{},svg);
+box(34,20,74,54,0,{t:'#F8DCD6'},sofa); // shadow plate
+box(30,16,78,50,20,{t:'#FCE6E1',r:'#F3CFC7',f:'#EFC3BA'},sofa);
+box(30,10,78,12,40,{t:'#FBD8D2',r:'#F1C6BD',f:'#EDB9AF'},sofa);
+box(24,16,10,50,28,{t:'#FBD8D2',r:'#F1C6BD',f:'#E9B3A9'},sofa);
+box(104,16,10,50,28,{t:'#FBD8D2',r:'#F1C6BD',f:'#E9B3A9'},sofa);
+// cushion
+box(46,24,30,22,8,{t:'#FFF6F2',r:'#FBE2DC',f:'#F6D3CA'},sofa);
+
+/* 2. 캘린더 (left wall) — INTERACTIVE */
+{
+  const {g,art,bd}=objGroup('calendar');
+  const cg=el('g',{transform:mL},art);
+  el('rect',{x:50,y:74,width:78,height:88,rx:7,fill:'#FFFDFB',stroke:'#EFC9BE','stroke-width':'2.6'},cg);
+  el('rect',{x:50,y:74,width:78,height:20,rx:7,fill:'#F49BA2'},cg);
+  el('rect',{x:50,y:87,width:78,height:7,fill:'#F49BA2'},cg);
+  el('text',{x:89,y:88.5,'text-anchor':'middle','font-size':'11','font-weight':'800',fill:'#fff',"font-family":"Pretendard,sans-serif"},cg).textContent='12월';
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){
+    el('rect',{x:57+c*13,y:101+r*16,width:9,height:11,rx:2.5,fill:(r===0&&c===1)?'#F9B8BC':'#FBEAE6'},cg);
+  }
+  el('rect',{x:57+13,y:101,width:9,height:11,rx:2.5,fill:'#EE8B95'},cg);
+  // hanging pin + string
+  el('circle',{cx:89,cy:70,r:3,fill:'#E7A9A0'},cg);
+  // badge
+}
+
+/* 3. 캐비닛 + 로봇 (left middle) — INTERACTIVE */
+{
+  const {g,art,bd}=objGroup('robot');
+  box(16,96,54,50,0,{t:'#EFE0D2'},art);
+  const cab=box(14,94,56,52,54,{t:'#CFE3DC',r:'#B3CFC7',f:'#A6C3BB'},art);
+  // drawers
+  box(16,92,52,8,6,{t:'#EAF4F0',r:'#D9EAE4',f:'#CFE2DB'},art);
+  const dl=el('g',{transform:`matrix(${K},${0.5*S},0,${-S},${CX},${CY-54*S})`},art);
+  el('rect',{x:50,y:0,width:26,height:5,rx:2.5,fill:'#8FB3A9'},dl);
+  const dl2=el('g',{transform:`matrix(${K},${0.5*S},0,${-S},${CX},${CY-34*S})`},art);
+  el('rect',{x:50,y:0,width:26,height:5,rx:2.5,fill:'#8FB3A9'},dl2);
+  // robot on top
+  const rp=px(41,120,54+2);
+  const rb=el('g',{transform:`translate(${rp[0]},${rp[1]})`},art);
+  el('rect',{x:-15,y:-26,width:30,height:26,rx:9,fill:'#FFFDFB',stroke:'#E9C9C0','stroke-width':'2'},rb);
+  el('circle',{cx:-5.5,cy:-16,r:2.1,fill:'#7C655F'},rb);
+  el('circle',{cx:5.5,cy:-16,r:2.1,fill:'#7C655F'},rb);
+  el('path',{d:'M-3.5,-9.5 h7 v4.5 h-7 z',fill:'none',stroke:'#E4868F','stroke-width':'1.8'},rb);
+  el('circle',{cx:0,cy:-30,r:2.6,fill:'#F6B3B8'},rb);
+  el('ellipse',{cx:-11,cy:-12,rx:3,ry:2,fill:'#FBD3D2'},rb);
+  el('ellipse',{cx:11,cy:-12,rx:3,ry:2,fill:'#FBD3D2'},rb);
+}
+
+/* 4. 책상 + 노트북 + 고양이 (right back) — INTERACTIVE */
+{
+  const {g,art,bd}=objGroup('desk');
+  // legs
+  box(150,26,6,6,44,{t:'#E7B69F',r:'#DCA98F',f:'#D49C82'},art);
+  box(226,26,6,6,44,{t:'#E7B69F',r:'#DCA98F',f:'#D49C82'},art);
+  box(150,74,6,6,44,{t:'#E7B69F',r:'#DCA98F',f:'#D49C82'},art);
+  box(226,74,6,6,44,{t:'#E7B69F',r:'#DCA98F',f:'#D49C82'},art);
+  // top
+  box(146,20,90,64,6,{t:'#F7DCC2',r:'#EEC7A9',f:'#E3B592'},art);
+  // laptop
+  const lap=el('g',{},art);
+  el('polygon',{points:pts([px(176,52,50),px(214,52,50),px(214,78,50),px(176,78,50)]),fill:'#FFFDFB',stroke:'#E6D3CB','stroke-width':'1.6'},lap);
+  el('polygon',{points:pts([px(176,52,50),px(214,52,50),px(214,78,50),px(176,78,50)]),fill:'#FCEBEA',opacity:'.5'},lap);
+  el('polygon',{points:pts([px(190,52,50),px(214,52,50),px(214,66,50),px(190,66,50)]),fill:'#F7BFC0',opacity:'.75'},lap);
+  // screen
+  el('polygon',{points:pts([px(176,52,50),px(214,52,50),px(214,52,84),px(176,52,84)]),fill:'#E9DED8',stroke:'#DFC9BF','stroke-width':'1.6'},lap);
+  el('polygon',{points:pts([px(179,53,53),px(211,53,53),px(211,53,81),px(179,53,81)]),fill:'#FDF2EF'},lap);
+  el('polygon',{points:pts([px(181,53,56),px(209,53,56),px(209,53,68),px(181,53,68)]),fill:'#F8C9C9',opacity:'.7'},lap);
+  el('polygon',{points:pts([px(181,53,71),px(200,53,71),px(200,53,74),px(181,53,74)]),fill:'#FBE3DF'},lap);
+  // desk mat + mug
+  el('polygon',{points:pts([px(156,30,50),px(196,30,50),px(196,48,50),px(156,48,50)]),fill:'#FBE6E0',opacity:'.7'},art);
+  const mg=px(222,36,50);
+  el('g',{transform:`translate(${mg[0]},${mg[1]})`},art).innerHTML=
+    `<rect x="-6" y="-13" width="12" height="13" rx="3.5" fill="#FFFDFB" stroke="#E7C8BE" stroke-width="1.8"/><path d="M6,-10 q5,2 0,6" fill="none" stroke="#E7C8BE" stroke-width="1.8"/>`;
+  // sleeping cat on desk
+  const cp=px(163,40,50);
+  const cat=el('g',{transform:`translate(${cp[0]},${cp[1]})`,class:'bob'},art);
+  cat.innerHTML=`
+    <ellipse cx="0" cy="-6" rx="17" ry="11" fill="#F6DCC6" stroke="#E8C4A8" stroke-width="1.6"/>
+    <path d="M-24,0 q-9,-2 -7,-11" fill="none" stroke="#E8C4A8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-12,-14 l-3,-7 7,3 z" fill="#F6DCC6" stroke="#E8C4A8" stroke-width="1.4"/>
+    <path d="M-3,-16 l1,-7 6,5 z" fill="#F6DCC6" stroke="#E8C4A8" stroke-width="1.4"/>
+    <path d="M-13,-7 q4,3 8,0" fill="none" stroke="#C99C83" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="2" cy="-3" rx="3" ry="1.8" fill="#F8C7C4" opacity=".9"/>`;
+}
+
+/* 5. 링라이트 (window front) — INTERACTIVE (camera) */
+{
+  const {g,art,bd}=objGroup('camera');
+  const b=px(112,44,0);
+  const t=el('g',{transform:`translate(${b[0]},${b[1]})`},art);
+  t.innerHTML=`
+    <ellipse cx="0" cy="2" rx="22" ry="8" fill="#F3D9CB" opacity=".7"/>
+    <path d="M-14,0 L0,-6 L14,0" fill="none" stroke="#E3B79E" stroke-width="3" stroke-linecap="round"/>
+    <line x1="0" y1="-6" x2="0" y2="-58" stroke="#E9C3AE" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="-78" r="21" fill="#FFFDFB" stroke="#F5C9C9" stroke-width="4"/>
+    <circle cx="0" cy="-78" r="13" fill="#FFF6E9"/>
+    <circle cx="-4" cy="-82" r="4" fill="#FFFDFB"/>
+    <rect x="-1" y="-58" width="2" height="10" fill="#E9C3AE"/>`;
+}
+
+/* 6. 택배 상자들 (front center-right) — INTERACTIVE */
+{
+  const {g,art,bd}=objGroup('box');
+  box(152,124,54,50,0,{t:'#EED9C8'},art);
+  box(150,120,56,52,34,{t:'#F6E2CB',r:'#E9CBAF',f:'#DFBE9F'},art);
+  box(150,120,56,10,34,{t:'#F3D6B9',r:'#E3C0A2',f:'#DBB693'},art);
+  el('polygon',{points:pts([px(150,145,34),px(206,145,34),px(206,155,34),px(150,155,34)]),fill:'#EBC9A9',opacity:'.55'},art);
+  // small label
+  el('polygon',{points:pts([px(162,120,30),px(196,120,30),px(196,120,20),px(162,120,20)]),fill:'#FFFDFB'},art);
+  // upper small box
+  box(160,132,34,32,20,{t:'#FBEEDC',r:'#EFD6BC',f:'#E7CAAA'},art);
+  box(160,132,34,6,20,{t:'#F7E2CB',r:'#EACFB4',f:'#E1C3A6'},art);
+}
+
+/* 7. 화분 (front right) — INTERACTIVE */
+{
+  const {g,art,bd}=objGroup('plant');
+  const b=px(222,186,0);
+  const t=el('g',{transform:`translate(${b[0]},${b[1]})`},art);
+  t.innerHTML=`
+    <ellipse cx="0" cy="2" rx="20" ry="7" fill="#EED9CB" opacity=".65"/>
+    <path d="M-16,-30 h32 l-4,30 h-24 z" fill="#F3C3B6" stroke="#E8AE9F" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-18,-30 h36 v-4 h-36 z" fill="#F8D2C5" stroke="#E8AE9F" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0,-34 C-22,-44 -26,-70 -12,-84 C-2,-72 0,-52 0,-34" fill="#9FC4A2" stroke="#87B08C" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0,-34 C20,-42 26,-64 14,-80 C4,-68 0,-50 0,-34" fill="#B4D2B2" stroke="#87B08C" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0,-34 C-4,-56 2,-72 6,-88" fill="none" stroke="#87B08C" stroke-width="2"/>`;
+}
+
+/* 8. 미로 캐릭터 on rug — decor */
+{
+  const b=px(126,152,0);
+  const c=el('g',{transform:`translate(${b[0]},${b[1]})`},svg);
+  c.innerHTML=`
+    <ellipse cx="0" cy="1" rx="26" ry="9" fill="#F0CFC8" opacity=".6"/>
+    <path d="M-19,-2 C-22,-22 -12,-34 0,-34 C12,-34 22,-22 19,-2 C12,3 -12,3 -19,-2 Z" fill="#FFFDFB" stroke="#F2D3CB" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="-6.5" cy="-20" r="2.4" fill="#6E5A54"/>
+    <circle cx="6.5" cy="-20" r="2.4" fill="#6E5A54"/>
+    <ellipse cx="-11.5" cy="-15" rx="3.4" ry="2.2" fill="#FBD3D2"/>
+    <ellipse cx="11.5" cy="-15" rx="3.4" ry="2.2" fill="#FBD3D2"/>
+    <rect x="-3.2" y="-13.5" width="6.4" height="5" rx="1.4" fill="none" stroke="#E4868F" stroke-width="1.8"/>
+    <path d="M-14,-2 q-3,4 -1,6" fill="none" stroke="#F2D3CB" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14,-2 q3,4 1,6" fill="none" stroke="#F2D3CB" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="-7" cy="0" rx="4.5" ry="2.6" fill="#FFFDFB" stroke="#F2D3CB" stroke-width="2"/>
+    <ellipse cx="7" cy="0" rx="4.5" ry="2.6" fill="#FFFDFB" stroke="#F2D3CB" stroke-width="2"/>`;
+  // speech bubble "ㅁ"
+  const sp=px(126,152,0);
+  const sb=el('g',{transform:`translate(${sp[0]+30},${sp[1]-58})`,class:'bob'},svg);
+  sb.innerHTML=`
+    <rect x="-15" y="-15" width="30" height="26" rx="11" fill="#FFFDFB" stroke="#F3CFC8" stroke-width="2"/>
+    <path d="M-6,10 l3,8 l7,-8 z" fill="#FFFDFB" stroke="#F3CFC8" stroke-width="2" stroke-linejoin="round"/>
+    <text x="0" y="4" text-anchor="middle" font-size="15" font-weight="800" fill="#E4868F" font-family="Pretendard,sans-serif">ㅁ</text>`;
+}
+
+/* ---- badges ---- */
+const BADGES={
+  calendar:{n:ITEMS.filter(i=>i.obj==='calendar').length, at:px(50,74,162), dx:-6, dy:-6},
+  robot:   {n:9, at:px(70,94,116), dx:0, dy:0},
+  desk:    {n:6, at:px(236,20,58), dx:0, dy:0},
+  camera:  {n:6, at:px(112,44,0), dx:20, dy:-100},
+  box:     {n:10, at:px(206,120,54), dx:0, dy:0},
+  plant:   {n:5, at:px(222,186,0), dx:18, dy:-100},
+};
+for(const id in BADGES){
+  const b=BADGES[id], host=OBJ_EL[id].g;
+  const gx=b.at[0]+b.dx, gy=b.at[1]+b.dy;
+  const g=el('g',{class:'badge'},host);
+  el('circle',{cx:gx,cy:gy,r:14,fill:'#EE8B95',stroke:'#fff','stroke-width':'3'},g);
+  el('circle',{cx:gx,cy:gy,r:14,fill:'none',stroke:'#F8C3C6','stroke-width':'1'},g);
+  const t=el('text',{x:gx,y:gy+4.2,'text-anchor':'middle',class:'badge-txt'},g);
+  t.textContent=b.n;
+}
+
+/* =========================================================
+   PILLS + LIST
+   ========================================================= */
+const state={cat:'all',obj:'calendar'};
+const pillsEl=document.getElementById('pills');
+pillsEl.innerHTML=CATS.map(c=>`<button class="pill" data-cat="${c.id}">${c.label}</button>`).join('');
+
+const CHIP_CLASS={urgent:'urgent',wait:'wait',auto:'auto',done:'done',decide:'decide',plain:'plain'};
+
+function render(){
+  // pills
+  [...pillsEl.children].forEach(b=>{
+    const on = b.dataset.cat===state.cat && !state.obj;
+    b.classList.toggle('on',on);
+  });
+  // room selection
+  for(const id in OBJ_EL){
+    OBJ_EL[id].g.classList.toggle('selected', state.obj===id);
+  }
+  // items
+  let list;
+  if(state.obj){
+    list=ITEMS.filter(i=>i.obj===state.obj);
+    document.getElementById('detail-title').textContent=OBJS[state.obj].title+' · '+OBJS[state.obj].sub;
+  } else if(state.cat==='all'){
+    list=ITEMS.slice();
+    document.getElementById('detail-title').textContent='🏠 방 안의 모든 일';
+  } else {
+    list=ITEMS.filter(i=>i.cat===state.cat);
+    const label=CATS.find(c=>c.id===state.cat).label.replace(/^\S+\s/,'');
+    document.getElementById('detail-title').textContent=label;
+  }
+  document.getElementById('detail-count').textContent=list.length+'개';
+  document.getElementById('list').innerHTML=list.map((it,idx)=>`
+    <div class="item${it.muted?' muted':''}" style="animation-delay:${Math.min(idx*28,260)}ms">
+      <div class="ic">${it.ico}</div>
+      <div class="bd">
+        <div class="tp">
+          <div class="tt">${it.title}</div>
+          <span class="chip ${CHIP_CLASS[it.chip[0]]||'plain'}">${it.chip[1]}</span>
+        </div>
+        <div class="sb">${it.sub}</div>
+        <div class="dt"><span>${it.date}</span>${it.time?`<span>${it.time}</span>`:''}</div>
+      </div>
+    </div>`).join('');
+}
+
+pillsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.pill'); if(!b) return;
+  state.cat=b.dataset.cat; state.obj=null; render(); scrollToDetail();
+});
+svg.addEventListener('click',e=>{
+  const g=e.target.closest('.obj'); if(!g) return;
+  const id=g.dataset.id;
+  state.obj = (state.obj===id)? null : id;
+  state.cat = 'all';
+  render(); if(state.obj) scrollToDetail();
+});
+function scrollToDetail(){
+  const el=document.querySelector('.detail');
+  const y=el.getBoundingClientRect().top+window.scrollY-12;
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
